@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mentor4trading — SMC Entry Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Exo+2:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070707;--bg2:#0e0e0e;--bg3:#141414;--accent:#c8ff00;--accent2:#00d4ff;--red:#ff3c55;--green:#00e676;--yellow:#ffd740;--text:#e8e8e8;--muted:#5a5a5a;--border:rgba(200,255,0,0.12);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;font-size:16px;line-height:1.7;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(200,255,0,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(200,255,0,0.025) 1px,transparent 1px);background-size:80px 80px;pointer-events:none;z-index:0;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:16px 48px;background:rgba(7,7,7,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:#fff;}.nav-brand span{color:var(--accent);}
+.nav-links{display:flex;gap:32px;}.nav-links a{font-size:11px;font-weight:600;letter-spacing:3px;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color .2s;}.nav-links a:hover{color:var(--accent);}
+.nav-badge{font-size:10px;font-weight:800;letter-spacing:3px;color:var(--bg);background:var(--accent);padding:10px 24px;border-radius:2px;text-transform:uppercase;cursor:pointer;border:none;transition:opacity .2s;}.nav-badge:hover{opacity:.85;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:999;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid rgba(200,255,0,0.25);border-top:3px solid var(--accent);max-width:520px;width:100%;padding:48px;position:relative;animation:modalIn .3s ease;}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.modal-close{position:absolute;top:16px;right:20px;font-size:22px;color:var(--muted);cursor:pointer;background:none;border:none;transition:color .2s;}.modal-close:hover{color:var(--accent);}
+.modal-tag{font-size:10px;font-weight:800;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:12px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:52px;color:#fff;line-height:.9;margin-bottom:8px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:32px;line-height:1.6;}
+.fg{margin-bottom:20px;}
+.fg label{display:block;font-size:10px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.fg input,.fg textarea,.fg select{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,0.08);color:var(--text);font-family:'Exo 2',sans-serif;font-size:14px;padding:12px 16px;border-radius:2px;outline:none;transition:border-color .2s;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(200,255,0,0.4);}
+.fg textarea{resize:none;height:90px;}
+.fg select option{background:var(--bg3);}
+.form-submit{width:100%;padding:16px;background:var(--accent);color:#000;font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;border:none;border-radius:2px;cursor:pointer;transition:opacity .2s;}
+.form-submit:hover{opacity:.88;}.form-submit:disabled{opacity:.5;cursor:not-allowed;}
+.form-success{display:none;text-align:center;padding:20px 0;}
+.form-success .ck{font-size:52px;margin-bottom:16px;}
+.form-success h3{font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--accent);margin-bottom:8px;}
+.form-success p{font-size:13px;color:var(--muted);line-height:1.7;}
+.form-note{font-size:11px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5;}
+
+section{position:relative;z-index:1;}
+.sw{max-width:1200px;margin:0 auto;padding:100px 48px;}
+.sl{font-size:10px;font-weight:800;letter-spacing:5px;color:var(--accent);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.sl::before{content:'';display:block;width:24px;height:1px;background:var(--accent);}
+.st{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,5vw,72px);color:#fff;line-height:.9;margin-bottom:48px;}
+.st span{color:var(--accent);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 48px 80px;max-width:1200px;margin:0 auto;}
+.hero-tag{font-size:11px;font-weight:600;letter-spacing:5px;color:var(--accent);text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:12px;animation:fu .6s .1s both;}
+.hero-tag::before{content:'';display:block;width:32px;height:1px;background:var(--accent);}
+.ht{font-family:'Bebas Neue',sans-serif;font-size:clamp(72px,10vw,140px);line-height:.88;color:#fff;margin-bottom:8px;animation:fu .6s .2s both;}
+.ht .g{color:var(--accent);text-shadow:0 0 60px rgba(200,255,0,0.3);}
+.hs{font-size:clamp(16px,2.5vw,22px);font-weight:300;color:var(--muted);margin-bottom:48px;max-width:580px;letter-spacing:.04em;animation:fu .6s .3s both;}
+.hs b{color:var(--text);font-weight:600;}
+.hc{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:80px;animation:fu .6s .4s both;}
+.bp{padding:16px 40px;background:var(--accent);color:#000;font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;border-radius:2px;border:none;cursor:pointer;transition:all .2s;}.bp:hover{opacity:.9;transform:translateY(-1px);}
+.bg2b{padding:16px 40px;background:transparent;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;border-radius:2px;border:1px solid rgba(200,255,0,0.4);cursor:pointer;transition:all .2s;}.bg2b:hover{background:rgba(200,255,0,0.06);}
+.hst{display:flex;gap:48px;flex-wrap:wrap;padding-top:48px;border-top:1px solid var(--border);width:100%;animation:fu .6s .5s both;}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--accent);line-height:1;}
+.slb{font-size:10px;font-weight:600;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+@keyframes fu{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+/* INFO BAR */
+.ib{background:var(--bg3);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:24px 48px;}
+.ibi{max-width:1200px;margin:0 auto;display:flex;gap:0;flex-wrap:wrap;}
+.ii{flex:1;min-width:150px;padding:0 32px 0 0;border-right:1px solid var(--border);}.ii:last-child{border-right:none;}
+.ik{font-size:9px;font-weight:600;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.iv{font-size:13px;font-weight:600;color:var(--text);font-family:'JetBrains Mono',monospace;}
+
+/* DEMO */
+.demo-sect{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.demo-wrap{max-width:1200px;margin:0 auto;padding:80px 48px;}
+.chart-box{background:#0b1117;border:1px solid rgba(200,255,0,0.15);border-radius:4px;overflow:hidden;}
+.chart-topbar{background:#111820;border-bottom:1px solid rgba(255,255,255,0.06);padding:10px 16px;display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-size:11px;flex-wrap:wrap;}
+.csym{color:#fff;font-weight:700;font-size:13px;}
+.ctf{color:var(--muted);padding:2px 8px;background:rgba(255,255,255,0.05);border-radius:2px;}
+.livdot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:bk 1.5s ease-in-out infinite;margin-left:auto;}
+@keyframes bk{0%,100%{opacity:1;}50%{opacity:.15;}}
+
+/* FLOW */
+.flow{display:flex;gap:0;position:relative;flex-wrap:wrap;}
+.flow::before{content:'';position:absolute;top:40px;left:40px;right:40px;height:1px;background:linear-gradient(90deg,var(--accent),rgba(200,255,0,0.1));}
+.fs{flex:1;min-width:180px;padding:40px 32px 32px;background:var(--bg2);border:1px solid var(--border);position:relative;transition:border-color .3s;}.fs:hover{border-color:rgba(200,255,0,0.4);}.fs:not(:last-child){border-right:none;}
+.fsn{font-family:'Bebas Neue',sans-serif;font-size:72px;color:rgba(200,255,0,0.05);position:absolute;top:8px;right:16px;line-height:1;}
+.fsi{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#000;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:20px;position:relative;z-index:1;}
+.fst{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;margin-bottom:8px;letter-spacing:1px;}
+.fsd{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* SIGNAL BANNER */
+.sb{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--accent);padding:24px 32px;margin:40px 0;font-family:'JetBrains Mono',monospace;font-size:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.sa{color:var(--accent);font-weight:700;}
+.sp{padding:4px 12px;border-radius:2px;font-size:11px;font-weight:700;letter-spacing:2px;}
+.sp-b{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.3);}
+.sp-c{background:rgba(0,212,255,0.1);color:var(--accent2);border:1px solid rgba(0,212,255,0.3);}
+.sp-e{background:rgba(200,255,0,0.1);color:var(--accent);border:1px solid rgba(200,255,0,0.4);}
+
+/* TRADE GRID */
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+.tc{padding:40px;background:var(--bg2);}
+.tc.lo{border-top:3px solid var(--green);}.tc.sh{border-top:3px solid var(--red);}
+.tc h3{font-family:'Bebas Neue',sans-serif;font-size:36px;margin-bottom:24px;letter-spacing:1px;}
+.tc.lo h3{color:var(--green);}.tc.sh h3{color:var(--red);}
+.tl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:13px;}.tl:last-child{border-bottom:none;}
+.td{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.tk{color:var(--muted);width:120px;flex-shrink:0;}
+.tv{color:#fff;font-family:'JetBrains Mono',monospace;font-size:12px;}
+
+/* LEGEND */
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);}
+.li{background:var(--bg2);padding:20px 24px;display:flex;gap:16px;align-items:flex-start;transition:background .2s;}.li:hover{background:var(--bg3);}
+.lc{width:32px;height:4px;border-radius:2px;margin-top:10px;flex-shrink:0;}
+.ln{font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;}
+.ld{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* SETTINGS TABLE */
+.stb{width:100%;border-collapse:collapse;font-size:13px;}
+.stb thead tr{background:#000;border-bottom:2px solid var(--accent);}
+.stb thead th{padding:14px 20px;text-align:left;font-size:9px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;}
+.stb tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);transition:background .15s;}.stb tbody tr:hover{background:rgba(200,255,0,0.03);}
+.stb td{padding:14px 20px;vertical-align:top;}
+.stb td:first-child{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:12px;white-space:nowrap;}
+.stb td:nth-child(2){font-family:'JetBrains Mono',monospace;color:var(--green);font-size:12px;white-space:nowrap;}
+.stb td:last-child{color:var(--muted);}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:1px;}
+.sr{display:flex;background:var(--bg2);border:1px solid var(--border);transition:border-color .2s;}.sr:not(:last-child){border-bottom:none;}.sr:hover{border-color:rgba(200,255,0,0.3);}
+.snb{font-family:'Bebas Neue',sans-serif;font-size:80px;color:rgba(200,255,0,0.06);width:120px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--border);}
+.sc{padding:32px 40px;}
+.sc h3{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;margin-bottom:12px;letter-spacing:1px;}
+.sc p{font-size:14px;color:var(--muted);}
+.sc ul{list-style:none;margin-top:12px;}
+.sc ul li{font-size:13px;color:var(--muted);padding:4px 0 4px 16px;position:relative;}.sc ul li::before{content:'›';position:absolute;left:0;color:var(--accent);font-weight:700;}
+code{font-family:'JetBrains Mono',monospace;background:rgba(200,255,0,0.08);color:var(--accent);padding:2px 8px;border-radius:2px;font-size:12px;}
+
+/* FAQ */
+.faq{display:flex;flex-direction:column;gap:1px;}
+.fi{background:var(--bg2);border:1px solid var(--border);transition:border-color .2s;}.fi:not(:last-child){border-bottom:none;}.fi:hover{border-color:rgba(200,255,0,0.3);}
+.fq{padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;}
+.fq span:first-child{font-size:14px;font-weight:600;color:#fff;}
+.ficon{color:var(--accent);font-size:20px;flex-shrink:0;transition:transform .3s;}
+.fa{padding:0 28px;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s;font-size:13px;color:var(--muted);line-height:1.7;}
+.fi.open .fa{max-height:200px;padding:0 28px 20px;}
+.fi.open .ficon{transform:rotate(45deg);}
+
+
+/* PRICING */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* HOW TO BUY STEPS */
+
+
+
+
+
+
+
+@media(max-width:768px){}
+.disc{background:rgba(255,60,85,0.04);border:1px solid rgba(255,60,85,0.2);border-left:3px solid var(--red);padding:32px 40px;margin-top:80px;}
+.disc h4{font-size:12px;font-weight:800;letter-spacing:3px;color:var(--red);text-transform:uppercase;margin-bottom:12px;}
+.disc p{font-size:13px;color:var(--muted);line-height:1.7;}
+
+footer{background:#000;border-top:1px solid var(--border);padding:40px 48px;text-align:center;}
+.fb{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;letter-spacing:2px;margin-bottom:8px;}.fb span{color:var(--accent);}
+.fsub{font-size:12px;color:var(--muted);letter-spacing:2px;}
+
+
+/* NEW FEATURES SECTION */
+.nf-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(200,255,0,0.08);border:1px solid rgba(200,255,0,0.3);padding:6px 16px;border-radius:2px;font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:16px;}
+.nf-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-bottom:40px;}
+@media(max-width:768px){.nf-grid{grid-template-columns:1fr;}}
+.nf-card{background:var(--bg2);padding:40px;position:relative;overflow:hidden;}
+.nf-card::before{content:'NEW';position:absolute;top:16px;right:16px;font-size:9px;font-weight:800;letter-spacing:2px;color:var(--bg);background:var(--accent);padding:3px 8px;border-radius:2px;}
+.nf-icon{font-size:28px;margin-bottom:16px;}
+.nf-title{font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff;margin-bottom:8px;letter-spacing:1px;}
+.nf-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:24px;}
+
+/* Dashboard Mockup */
+.db-mock{background:#050810;border:1px solid rgba(33,87,243,0.5);border-radius:6px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.db-mock-header{color:#2157f3;font-size:9px;letter-spacing:2px;text-align:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(33,87,243,0.25);}
+.db-mock-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.db-mock-row:last-child{border-bottom:none;}
+.db-mock-k{color:rgba(255,255,255,0.35);font-size:10px;}
+.db-mock-v{font-size:11px;font-weight:700;}
+.db-green{color:#00e676;} .db-red{color:#ff3c55;} .db-yellow{color:#ffd740;}
+
+/* Entry Zone Mockup */
+.ez-mock{position:relative;background:#0b1117;border:1px solid rgba(200,255,0,0.1);border-radius:4px;overflow:hidden;height:200px;}
+@media(max-width:768px){
+  /* NAV */
+  nav{padding:14px 20px;}
+  .nav-links{display:none;}
+  .nav-badge{padding:8px 16px;font-size:9px;}
+
+  /* HERO */
+  .hero{padding:100px 20px 60px;}
+  .hst{gap:24px;}
+  .sv{font-size:36px;}
+  .hc{flex-direction:column;}
+  .bp,.bg2b{width:100%;text-align:center;}
+
+  /* SECTIONS */
+  .sw{padding:60px 20px;}
+  .st{font-size:clamp(36px,10vw,60px);}
+
+  /* INFO BAR */
+  .ib{padding:16px 20px;}
+  .ibi{flex-direction:column;gap:0;}
+  .ii{padding:10px 0;border-right:none;border-bottom:1px solid var(--border);}
+  .ii:last-child{border-bottom:none;}
+
+  /* DEMO */
+  .demo-wrap{padding:30px 16px;}
+  .chart-topbar{gap:6px;font-size:10px;}
+  .csym{font-size:11px;}
+
+  /* WICHTIGER HINWEIS / INFO BANNER */
+  [style*="padding:20px 48px"]{padding:16px 20px !important;}
+
+  /* FLOW STEPS */
+  .flow{flex-direction:column;}
+  .flow::before{display:none;}
+  .fs{border:1px solid var(--border) !important;border-bottom:none !important;}
+  .fs:last-child{border-bottom:1px solid var(--border) !important;}
+
+  /* SIGNAL BANNER */
+  .sb{padding:20px;}
+
+  /* TRADE GRID */
+  .tg{grid-template-columns:1fr;}
+
+  /* LEGEND */
+  .lg{grid-template-columns:1fr;}
+
+  /* STEPS (setup anleitung) */
+  .snb{width:70px;font-size:50px;}
+  .sc{padding:24px 20px;}
+
+  /* SETTINGS GRID */
+  [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important;}
+
+  /* NEW FEATURES */
+  .nf-card{padding:28px 20px;}
+
+  /* MODAL */
+  .modal{padding:28px 20px;}
+  .modal-title{font-size:34px;}
+
+  /* PRICING */
+  
+  
+  
+  
+  .disc{padding:24px 20px;}
+
+  /* FOOTER */
+  footer{padding:32px 20px;}
+
+  /* BACKTEST TABLE */
+  table{font-size:11px;}
+  td,th{padding:8px 10px !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- NETLIFY FORM (hidden, für Netlify-Erkennung beim Deploy) -->
+<form name="contact" netlify netlify-honeypot="bot-field" hidden>
+  <input type="text" name="name" />
+  <input type="email" name="email" />
+  <input type="text" name="tv" />
+  <select name="level"></select>
+  <textarea name="msg"></textarea>
+</form>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="formContent">
+      <div class="modal-tag">🎯 Indikator anfragen</div>
+      <div class="modal-title">JETZT<br>HOLEN</div>
+      <div class="modal-sub">Füll das Formular aus — ich melde mich innerhalb von 24 Stunden mit dem TradingView-Zugang und allen Details.</div>
+      <form name="contact" method="POST" data-netlify="true" id="cForm">
+        <input type="hidden" name="form-name" value="contact" />
+        <p style="display:none"><input name="bot-field" /></p>
+        <div class="fg"><label>Dein Name</label><input type="text" name="name" placeholder="Max Mustermann" required></div>
+        <div class="fg"><label>E-Mail Adresse</label><input type="email" name="email" placeholder="deine@email.de" required></div>
+        <div class="fg"><label>TradingView Benutzername</label><input type="text" name="tv" placeholder="@deinUsername" required></div>
+        <div class="fg"><label>Erfahrungslevel</label>
+          <select name="level">
+            <option value="">Bitte wählen...</option>
+            <option>Absoluter Anfänger</option>
+            <option>Ich trade schon ein bisschen</option>
+            <option>Fortgeschrittener Trader</option>
+            <option>Profi-Trader</option>
+          </select>
+        </div>
+        <div class="fg"><label>Nachricht (optional)</label><textarea name="msg" placeholder="Hast du noch Fragen?"></textarea></div>
+        <button type="submit" class="form-submit" id="submitBtn">Anfrage absenden →</button>
+        <div class="form-note">Antwort an deine E-Mail · Kein Spam · Nur mentor4trading</div>
+      </form>
+    </div>
+    <div class="form-success" id="formSuccess">
+      <div class="ck">✅</div>
+      <h3>Anfrage gesendet!</h3>
+      <p>Ich melde mich innerhalb von 24 Stunden.<br>Bis dahin: <strong style="color:var(--accent)">@mentor4trading</strong> auf Twitch & TikTok folgen!</p>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">MENTOR4<span>TRADING</span></div>
+  <div class="nav-links">
+    <a href="#demo">Demo</a>
+    <a href="#wie">Strategie</a>
+    <a href="#settings">Einstellungen</a>
+    <a href="#preis">Zugang</a><a href="#backtest">Backtest</a>
+    <a href="#newfeatures" style="color:var(--accent);">✦ Neu</a><a href="#faq">FAQ</a>
+  </div>
+  <button class="nav-badge" onclick="openModal()">Jetzt holen →</button>
+</nav>
+
+<!-- HERO -->
+<div style="max-width:1200px;margin:0 auto;">
+<div class="hero">
+  <div class="hero-tag">mentor4trading · TradingView Indikator</div>
+  <div class="ht">SMC<br><span class="g">ENTRY</span><br>FINDER</div>
+  <div class="hs">Regelbasierte Entries mit <b>Smart Money Concepts.</b><br>Kein Raten. Kein Market-Order ins Blaue. Nur präzise Setups.</div>
+  <div class="hc">
+    <button class="bp" onclick="openModal()">Indikator anfragen →</button>
+    <button class="bg2b" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Demo ansehen ↓</button>
+  </div>
+  <div class="hst">
+
+    <div><div class="sv">1:1.5</div><div class="slb">Standard Risk/Reward</div></div>
+    <div><div class="sv">AUTO</div><div class="slb">SL & TP Berechnung</div></div>
+    <div><div class="sv">MNQ</div><div class="slb">MES · ES · NQ Futures</div></div>
+  </div>
+</div>
+</div>
+
+<!-- INFO BAR -->
+<div class="ib">
+  <div class="ibi">
+    <div class="ii"><div class="ik">Plattform</div><div class="iv">TradingView</div></div>
+    <div class="ii"><div class="ik">Sprache</div><div class="iv">Pine Script v5</div></div>
+    <div class="ii"><div class="ik">Märkte</div><div class="iv">MNQ / MES / ES / NQ</div></div>
+    <div class="ii"><div class="ik">Level</div><div class="iv">Anfänger & Profis</div></div>
+    <div class="ii"><div class="ik">Lizenz</div><div class="iv">Invite-Only</div></div>
+    <div class="ii"><div class="ik">Methodik</div><div class="iv">ICT / SMC</div></div>
+  </div>
+</div>
+
+
+<!-- DEMO -->
+<section id="demo">
+<div class="demo-sect">
+<div class="demo-wrap">
+  <div class="sl">Live Demo</div>
+  <div class="st" style="margin-bottom:32px;">So sieht der<br><span>Indikator aus</span></div>
+  <div class="chart-box">
+    <div class="chart-topbar">
+      <span class="csym">MNQ1!</span>
+      <span class="ctf">1</span>
+      <span style="color:var(--muted)">NASDAQ 100 E-MINI</span>
+      <span id="demoPrice" style="color:var(--red)">▼ 21,832.50 <span style="font-size:10px">-0.18%</span></span>
+      <span style="color:var(--muted);font-size:10px;">mentor4trading — SMC Entry Finder</span>
+      <span class="livdot"></span>
+    </div>
+    <canvas id="demoChart" style="width:100%;display:block;background:#0b1117;" height="420"></canvas>
+    <div style="background:#0d120d;border-top:1px solid rgba(200,255,0,0.08);padding:10px 16px;display:flex;gap:24px;font-family:'JetBrains Mono',monospace;font-size:11px;flex-wrap:wrap;">
+      <span style="color:var(--muted)">Indikator: <span style="color:var(--accent)">mentor4trading — SMC Entry Finder</span></span>
+      <span id="demoSignalText" style="color:var(--muted)">Signal: <span style="color:var(--muted)">Warte auf Setup...</span></span>
+      <span id="demoResult" style="color:var(--muted);display:none;">Ergebnis: <span style="color:var(--green)">✓ TP Hit +$185.00</span></span>
+      <span style="color:var(--muted);margin-left:auto;">Nur zu Bildungszwecken</span>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('demoChart');
+  const ctx = canvas.getContext('2d');
+  const GREEN = '#00e676', RED = '#ff3c55', YELLOW = '#ffd740', BLUE = '#2157f3', ACCENT = '#c8ff00';
+
+  function resize(){
+    canvas.width = canvas.offsetWidth;
+    canvas.height = 420;
+  }
+  resize();
+  window.addEventListener('resize', ()=>{ resize(); if(animDone) drawFull(); });
+
+  // Candle sequence: bearish downtrend → 3 bullish BOS → bearish CHoCH → retest → SHORT entry → drop to TP
+  // Each candle: {o, h, l, c} in "price units" — we map to canvas coords
+  const P_MIN = 0, P_MAX = 280;
+
+  const candles = [
+    // Bearish downtrend (0-6)
+    {o:240,h:252,l:215,c:220},{o:220,h:232,l:196,c:202},
+    {o:202,h:214,l:178,c:184},{o:184,h:196,l:160,c:166},
+    {o:166,h:178,l:144,c:150},{o:150,h:162,l:132,c:138},
+    // Bounce then BOS 1 (7-11): breaks above 252 (c0.h)
+    {o:138,h:148,l:122,c:145},{o:145,h:155,l:130,c:136},
+    {o:136,h:260,l:132,c:254},{o:254,h:265,l:238,c:242}, // BOS 1 break
+    {o:242,h:250,l:220,c:226},{o:226,h:234,l:210,c:216}, // pullback
+    // BOS 2 (12-15): breaks above 265
+    {o:216,h:228,l:204,c:222},{o:222,h:235,l:212,c:230},
+    {o:230,h:278,l:226,c:272},{o:272,h:280,l:252,c:256}, // BOS 2 break
+    {o:256,h:264,l:238,c:244},{o:244,h:252,l:228,c:234}, // pullback
+    // BOS 3 (18-21): breaks above 280
+    {o:234,h:244,l:222,c:240},{o:240,h:252,l:230,c:248},
+    {o:248,h:292,l:244,c:286},{o:286,h:296,l:268,c:272}, // BOS 3 break
+    {o:272,h:280,l:254,c:258},{o:258,h:266,l:242,c:248}, // pullback → CHoCH level = 242
+    // Bearish CHoCH (24): huge bearish engulf breaks below 242
+    {o:265,h:270,l:180,c:186}, // CHoCH! breaks below 242
+    // Continue down + retest
+    {o:186,h:210,l:172,c:196},{o:196,h:218,l:185,c:214},
+    {o:214,h:238,l:210,c:232},{o:232,h:244,l:226,c:238}, // retest of 242 → SHORT ENTRY
+    // After entry: price drops to TP
+    {o:238,h:242,l:218,c:222},{o:222,h:228,l:202,c:206},
+    {o:206,h:212,l:185,c:188},{o:188,h:194,l:168,c:172},
+    {o:172,h:178,l:152,c:155},{o:155,h:162,l:140,c:143},
+    {o:143,h:150,l:128,c:130},{o:130,h:136,l:115,c:118}, // TP hit
+  ];
+
+  // Key levels
+  const CHOCH_LEVEL = 242; // CHoCH line = last higher low before break
+  const SL_LEVEL    = 296; // BOS 3 swing high + buffer
+  const TP_LEVEL    = 116; // 1:2 RR
+  const ENTRY_BAR   = 27;  // retest bar index
+  const CHOCH_BAR   = 24;
+  const TP_BAR      = 35;
+
+  let drawnCount = 0;
+  let animDone = false;
+  let animId;
+
+  function pY(p, h){
+    const pad = 28;
+    return pad + (h - pad*2) * (1 - (p - P_MIN) / (P_MAX - P_MIN));
+  }
+
+  function drawGrid(w, h){
+    ctx.strokeStyle = 'rgba(200,255,0,0.04)';
+    ctx.lineWidth = 1;
+    for(let y=50; y<h; y+=70){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+    for(let x=0; x<w; x+=80){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+    // Watermark
+    ctx.save();
+    ctx.font = 'bold 18px Bebas Neue, sans-serif';
+    ctx.fillStyle = 'rgba(200,255,0,0.04)';
+    ctx.textAlign = 'center';
+    ctx.letterSpacing = '6px';
+    ctx.fillText('mentor4trading — SMC Entry Finder', w/2, h-12);
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  function drawCandle(i, w, h){
+    const c = candles[i];
+    const cw = Math.max(8, Math.floor(w / candles.length) - 3);
+    const x = Math.floor(i * (w / candles.length));
+    const bull = c.c >= c.o;
+    const col = bull ? GREEN : RED;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.2;
+    const oY=pY(c.o,h), cY=pY(c.c,h), hY=pY(c.h,h), lY=pY(c.l,h);
+    const mid = x + cw/2;
+    ctx.beginPath(); ctx.moveTo(mid, hY); ctx.lineTo(mid, lY); ctx.stroke();
+    ctx.fillRect(x+1, Math.min(oY,cY), cw-2, Math.max(2, Math.abs(cY-oY)));
+  }
+
+  function drawZones(w, h){
+    const cw = Math.max(8, Math.floor(w / candles.length) - 3);
+    const x0 = Math.floor(ENTRY_BAR * (w / candles.length));
+    const eY  = pY(CHOCH_LEVEL, h);
+    const slY = pY(SL_LEVEL, h);
+    const tpY = pY(TP_LEVEL, h);
+
+    // SL zone (red)
+    ctx.fillStyle = 'rgba(255,60,85,0.10)';
+    ctx.fillRect(x0, slY, w-x0, eY-slY);
+    // TP zone (green)
+    ctx.fillStyle = 'rgba(0,230,118,0.09)';
+    ctx.fillRect(x0, eY, w-x0, tpY-eY);
+
+    ctx.save();
+    ctx.font = 'bold 9px JetBrains Mono, monospace';
+    // Entry line
+    ctx.strokeStyle = YELLOW; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0, eY); ctx.lineTo(w, eY); ctx.stroke();
+    ctx.fillStyle = YELLOW; ctx.fillText('ENTRY', x0+6, eY-4);
+    // SL
+    ctx.strokeStyle = RED; ctx.setLineDash([4,3]); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x0, slY); ctx.lineTo(w, slY); ctx.stroke();
+    ctx.fillStyle = RED; ctx.fillText('SL', x0+6, slY-4);
+    // TP
+    ctx.strokeStyle = GREEN;
+    ctx.beginPath(); ctx.moveTo(x0, tpY); ctx.lineTo(w, tpY); ctx.stroke();
+    ctx.fillStyle = GREEN; ctx.fillText('TP', x0+6, tpY+11);
+    ctx.setLineDash([]); ctx.restore();
+  }
+
+  function drawSignalLabel(w, h){
+    const cw = Math.max(8, Math.floor(w / candles.length) - 3);
+    const x = Math.floor(ENTRY_BAR * (w / candles.length)) + cw/2;
+    const y = pY(CHOCH_LEVEL, h);
+    // Arrow down
+    ctx.save();
+    ctx.fillStyle = RED;
+    ctx.beginPath();
+    ctx.moveTo(x, y+8); ctx.lineTo(x-7, y-6); ctx.lineTo(x+7, y-6); ctx.closePath();
+    ctx.fill();
+    // Label box
+    const lw=110, lh=52;
+    const lx = Math.min(x - lw/2, w-lw-4);
+    const ly = y + 14;
+    ctx.fillStyle = 'rgba(8,12,20,0.96)';
+    ctx.strokeStyle = RED; ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, lw, lh, 4);
+    ctx.fill(); ctx.stroke();
+    ctx.font = 'bold 10px Orbitron, sans-serif';
+    ctx.fillStyle = RED; ctx.textAlign='center';
+    ctx.fillText('▼ SHORT LO', lx+lw/2, ly+14);
+    ctx.font = '8px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillText('Entry: '+CHOCH_LEVEL.toFixed(2), lx+lw/2, ly+27);
+    ctx.fillStyle = RED; ctx.fillText('SL: '+SL_LEVEL.toFixed(2), lx+lw/2, ly+38);
+    ctx.fillStyle = GREEN; ctx.fillText('TP: '+TP_LEVEL.toFixed(2), lx+lw/2, ly+49);
+    ctx.textAlign='left';
+    ctx.restore();
+  }
+
+  function drawTPMarker(w, h){
+    const cw = Math.max(8, Math.floor(w / candles.length) - 3);
+    const x = Math.floor(TP_BAR * (w / candles.length)) + cw/2;
+    const y = pY(TP_LEVEL, h);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2); ctx.fillStyle=GREEN; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI*2); ctx.strokeStyle='rgba(0,230,118,0.4)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.font = 'bold 9px JetBrains Mono, monospace';
+    ctx.fillStyle = GREEN; ctx.fillText('✓ TP HIT', x+14, y+4);
+    ctx.restore();
+  }
+
+  function drawFull(){
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+    drawGrid(w, h);
+    candles.forEach((_,i) => drawCandle(i, w, h));
+    drawZones(w, h);
+    drawSignalLabel(w, h);
+    drawTPMarker(w, h);
+  }
+
+  function step(){
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+    drawGrid(w, h);
+
+    for(let i=0; i<drawnCount; i++) drawCandle(i, w, h);
+
+    // Draw zones once entry bar is reached
+    if(drawnCount > ENTRY_BAR) drawZones(w, h);
+    if(drawnCount > ENTRY_BAR + 1) drawSignalLabel(w, h);
+    if(drawnCount > TP_BAR) drawTPMarker(w, h);
+
+    // Update status bar
+    if(drawnCount === CHOCH_BAR + 1){
+      document.getElementById('demoSignalText').innerHTML = 'Signal: <span style="color:#ff3c55">⚡ CHoCH erkannt → SHORT Setup aktiv</span>';
+    }
+    if(drawnCount === ENTRY_BAR + 1){
+      document.getElementById('demoSignalText').innerHTML = 'Signal: <span style="color:#ffd740">🔴 SHORT Setup erkannt — Entry, SL &amp; TP eingezeichnet</span>';
+    }
+    if(drawnCount > TP_BAR){
+      document.getElementById('demoSignalText').innerHTML = 'Signal: <span style="color:#00e676">✓ Trade abgeschlossen</span>';
+      document.getElementById('demoResult').style.display='';
+    }
+
+    if(drawnCount < candles.length){
+      drawnCount++;
+      const delay = drawnCount < 7 ? 120 : drawnCount < CHOCH_BAR ? 90 : drawnCount < ENTRY_BAR+2 ? 140 : 110;
+      animId = setTimeout(step, delay);
+    } else {
+      animDone = true;
+      // Loop after pause
+      setTimeout(()=>{
+        drawnCount=0; animDone=false;
+        document.getElementById('demoSignalText').innerHTML = 'Signal: <span style="color:var(--muted)">Warte auf Setup...</span>';
+        document.getElementById('demoResult').style.display='none';
+        step();
+      }, 4000);
+    }
+  }
+
+  // Start when in viewport
+  const obs = new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){ obs.disconnect(); step(); }
+  },{threshold:0.3});
+  obs.observe(canvas);
+})();
+</script>
+
+<!-- NEW FEATURES -->
+<a name="newfeatures"></a>
+<section style="border-top:1px solid var(--border);">
+<div class="sw">
+  <div class="nf-badge">✦ Update · Neue Features</div>
+  <div class="st">Was neu<br><span>dazugekommen ist</span></div>
+
+  <div class="nf-grid">
+
+    <!-- DASHBOARD -->
+    <div class="nf-card">
+      <div class="nf-icon">📊</div>
+      <div class="nf-title">Live Dashboard</div>
+      <div class="nf-desc">Ein kompaktes Panel oben rechts im Chart zeigt dir auf einen Blick alles was relevant ist — Session-Status, aktueller Marktbias, offene Orders, Net P&L und Win Rate. Kein Tab-Wechsel mehr nötig.</div>
+      <div class="db-mock">
+        <div class="db-mock-header">⚡ SMC ENTRY FINDER</div>
+        <div class="db-mock-row"><span class="db-mock-k">Session</span><span class="db-mock-v db-green">🟢 AKTIV</span></div>
+        <div class="db-mock-row"><span class="db-mock-k">Bias</span><span class="db-mock-v db-red">🔴 BEARISH</span></div>
+        <div class="db-mock-row"><span class="db-mock-k">Pending Order</span><span class="db-mock-v db-red">SHORT LO</span></div>
+        <div class="db-mock-row"><span class="db-mock-k">Position</span><span class="db-mock-v" style="color:#fff;">— Flat</span></div>
+        <div class="db-mock-row"><span class="db-mock-k">Net P&L</span><span class="db-mock-v db-green">+$840.00</span></div>
+        <div class="db-mock-row"><span class="db-mock-k">Win Rate</span><span class="db-mock-v db-yellow">68.4% (22 Trades)</span></div>
+      </div>
+    </div>
+
+    <!-- ENTRY ZONES -->
+    <div class="nf-card">
+      <div class="nf-icon">🎯</div>
+      <div class="nf-title">Entry Zone Visualisierung</div>
+      <div class="nf-desc">Statt einfacher Linien zeigt der Indikator jetzt farbige Zonen direkt im Chart. Grün = dein TP-Bereich, Rot = dein SL-Bereich. Alle historischen Setups bleiben sichtbar — du siehst auf einen Blick wie jede Trade-Idee aufgebaut war.</div>
+      <div class="ez-mock">
+        <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+          <!-- SL Zone (rot oben) -->
+          <rect x="160" y="10" width="240" height="55" fill="rgba(255,60,85,0.13)"/>
+          <!-- TP Zone (grün unten) -->
+          <rect x="160" y="112" width="240" height="80" fill="rgba(0,230,118,0.10)"/>
+          <!-- Candles -->
+          <line x1="25" y1="60" x2="25" y2="110" stroke="#ff3c55" stroke-width="1"/><rect x="20" y="68" width="10" height="28" fill="#ff3c55" rx="1"/>
+          <line x1="47" y1="55" x2="47" y2="105" stroke="#00e676" stroke-width="1"/><rect x="42" y="55" width="10" height="30" fill="#00e676" rx="1"/>
+          <line x1="69" y1="50" x2="69" y2="108" stroke="#ff3c55" stroke-width="1"/><rect x="64" y="58" width="10" height="32" fill="#ff3c55" rx="1"/>
+          <line x1="91" y1="38" x2="91" y2="102" stroke="#ff3c55" stroke-width="1"/><rect x="86" y="46" width="10" height="40" fill="#ff3c55" rx="1"/>
+          <line x1="113" y1="42" x2="113" y2="100" stroke="#00e676" stroke-width="1"/><rect x="108" y="42" width="10" height="36" fill="#00e676" rx="1"/>
+          <line x1="135" y1="38" x2="135" y2="125" stroke="#ff3c55" stroke-width="1.5"/><rect x="130" y="46" width="10" height="60" fill="#ff3c55" rx="1"/>
+          <line x1="157" y1="95" x2="157" y2="145" stroke="#ff3c55" stroke-width="1"/><rect x="152" y="103" width="10" height="28" fill="#ff3c55" rx="1"/>
+          <line x1="179" y1="98" x2="179" y2="140" stroke="#ff3c55" stroke-width="1"/><rect x="174" y="105" width="10" height="22" fill="#ff3c55" rx="1"/>
+          <!-- Entry line (yellow) -->
+          <line x1="155" y1="112" x2="400" y2="112" stroke="#ffd740" stroke-width="1.5"/>
+          <text x="162" y="108" fill="#ffd740" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700">ENTRY</text>
+          <!-- SL line (red dashed) -->
+          <line x1="155" y1="18" x2="400" y2="18" stroke="#ff3c55" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="162" y="14" fill="#ff3c55" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700">SL</text>
+          <!-- TP line (green dashed) -->
+          <line x1="155" y1="185" x2="400" y2="185" stroke="#00e676" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="162" y="181" fill="#00e676" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700">TP</text>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Feature Pills -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <span class="sp sp-e">📊 Dashboard ein/ausschaltbar</span>
+    <span class="sp sp-b">🎯 Entry Zonen ein/ausschaltbar</span>
+    <span class="sp sp-c">📚 Alle historischen Setups sichtbar</span>
+    <span class="sp" style="background:rgba(255,215,64,0.1);color:var(--yellow);border:1px solid rgba(255,215,64,0.3);">⚡ Kein Performance-Verlust</span>
+  </div>
+</div>
+</section>
+
+
+<!-- WIE -->
+<section id="wie">
+<div class="sw">
+  <div class="sl">Strategie</div>
+  <div class="st">Was der Indikator<br><span>für dich macht</span></div>
+  <div class="flow">
+    <div class="fs"><div class="fsn">1</div><div class="fsi">1</div><div class="fst">Struktur erkennen</div><div class="fsd">Der Indikator analysiert die Marktstruktur vollautomatisch und erkennt institutionelle Bewegungen — ohne dass du selbst zählen oder interpretieren musst.</div></div>
+    <div class="fs"><div class="fsn">2</div><div class="fsi">2</div><div class="fst">Signal filtern</div><div class="fsd">Durch einen eigens entwickelten Algorithmus werden nur hochwertige Setups durchgelassen. Nicht jede Bewegung ist ein Trade — der Indikator weiß das.</div></div>
+    <div class="fs"><div class="fsn">3</div><div class="fsi">3</div><div class="fst">Entry berechnen</div><div class="fsd">Sobald das Setup stimmt, wird automatisch ein präziser Entry-Preis berechnet — und direkt im Chart eingezeichnet. Der Indikator zeigt dir alles visuell: Entry, SL und TP auf einen Blick.</div></div>
+    <div class="fs"><div class="fsn">4</div><div class="fsi" style="background:#fff;color:#000;">🔔</div><div class="fst">Alert & fertig</div><div class="fsd">Du bekommst einen Alert direkt auf dein Handy oder per Webhook. Entry, SL und TP werden angezeigt — du entscheidest selbst, ob du den Trade manuell ausführst, oder lässt per Webhook einen Bot die Order setzen.</div></div>
+  </div>
+
+  <!-- WAS DER INDIKATOR MACHT BANNER -->
+  <div style="background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.15);border-left:3px solid var(--accent2);padding:20px 32px;margin-top:40px;">
+    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+      <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;">ℹ️</div>
+      <div style="flex:1;min-width:260px;">
+        <div style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent2);text-transform:uppercase;margin-bottom:8px;">Was der Indikator macht — und was nicht</div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.7;margin-bottom:10px;">
+          Der SMC Entry Finder ist ein <strong style="color:#fff;">reiner Analyse-Indikator</strong> für TradingView. Er erkennt Strukturen, berechnet Entry/SL/TP und zeichnet alles visuell direkt im Chart ein — <strong style="color:#fff;">er setzt keine Orders selbst</strong> und schließt auch keine Positionen automatisch.
+        </p>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.5);">
+            <span style="color:var(--green);font-size:14px;">✓</span> Visuelles Signal im Chart
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.5);">
+            <span style="color:var(--green);font-size:14px;">✓</span> Entry · SL · TP automatisch berechnet
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.5);">
+            <span style="color:var(--green);font-size:14px;">✓</span> Alert auf Handy, E-Mail oder Webhook
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.5);">
+            <span style="color:var(--accent2);font-size:14px;">⚡</span> <span>Mit <strong style="color:var(--accent2);">Webhook-Bot</strong> verbunden → triggert automatische Order-Ausführung</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb" style="margin-top:40px;flex-direction:column;align-items:flex-start;gap:12px;">
+    <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;">🔔 Alert-Funktion</div>
+    <div style="font-size:14px;color:var(--text);font-family:'Exo 2',sans-serif;line-height:1.7;">
+      Du musst nicht den ganzen Tag auf den Chart starren. Der Indikator sendet dir automatisch einen <strong style="color:var(--accent)">TradingView Alert</strong> sobald ein Setup aktiv ist — mit allen Infos: Entry, Stop Loss und Take Profit direkt in der Benachrichtigung.
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;">
+      <span class="sp sp-e">📱 Push auf Handy</span>
+      <span class="sp sp-b">📧 E-Mail Alert</span>
+      <span class="sp sp-c">🔗 Webhook Support</span>
+      <span class="sp" style="background:rgba(255,215,64,0.1);color:var(--yellow);border:1px solid rgba(255,215,64,0.3);">⚡ Echtzeit</span>
+    </div>
+  </div>
+
+  <div style="margin-top:60px;">
+    <div class="sl">Trade Setup</div>
+    <div class="st" style="font-size:clamp(32px,4vw,52px);margin-bottom:32px;">Long <span>&</span> Short</div>
+    <div class="tg">
+      <div class="tc lo"><h3>▲ Long Setup</h3>
+        <div class="tl"><div class="td" style="background:var(--yellow)"></div><div class="tk">Entry</div><div class="tv">Automatisch berechnet (Limit Buy)</div></div>
+        <div class="tl"><div class="td" style="background:var(--red)"></div><div class="tk">Stop Loss</div><div class="tv">Automatisch gesetzt & gesichert</div></div>
+        <div class="tl"><div class="td" style="background:var(--green)"></div><div class="tv">Automatisch berechnet (1:1.5 RR)</div><div class="tk">Take Profit</div></div>
+        <div class="tl"><div class="td" style="background:var(--accent)"></div><div class="tk">Alert</div><div class="tv">Push · E-Mail · Webhook</div></div>
+      </div>
+      <div class="tc sh"><h3>▼ Short Setup</h3>
+        <div class="tl"><div class="td" style="background:var(--yellow)"></div><div class="tk">Entry</div><div class="tv">Automatisch berechnet (Limit Sell)</div></div>
+        <div class="tl"><div class="td" style="background:var(--red)"></div><div class="tk">Stop Loss</div><div class="tv">Automatisch gesetzt & gesichert</div></div>
+        <div class="tl"><div class="td" style="background:var(--green)"></div><div class="tv">Automatisch berechnet (1:1.5 RR)</div><div class="tk">Take Profit</div></div>
+        <div class="tl"><div class="td" style="background:var(--accent)"></div><div class="tk">Alert</div><div class="tv">Push · E-Mail · Webhook</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:80px;">
+    <div class="sl">Chart</div>
+    <div class="st" style="font-size:clamp(32px,4vw,52px);margin-bottom:32px;">Was bedeutet<br><span>was im Chart?</span></div>
+    <div class="lg">
+      <div class="li"><div class="lc" style="background:var(--yellow)"></div><div><div class="ln">Gelbe Linie — Entry</div><div class="ld">Der berechnete Einstiegspreis — visuell im Chart markiert. Mit Webhook kann ein Bot diese Order automatisch ausführen.</div></div></div>
+      <div class="li"><div class="lc" style="background:var(--red)"></div><div><div class="ln">Rote Linie — Stop Loss</div><div class="ld">Maximales Risiko — visuell eingezeichnet. Der Indikator berechnet das Level; die Order setzt du selbst oder per Webhook-Bot.</div></div></div>
+      <div class="li"><div class="lc" style="background:var(--green)"></div><div><div class="ln">Grüne Linie — Take Profit</div><div class="ld">Ziel des Trades. Standard 1:1.5 RR — 1.5-facher Gewinn zum Risiko.</div></div></div>
+      <div class="li"><div class="lc" style="background:var(--green)"></div><div><div class="ln">Grünes Label</div><div class="ld">Bullische Struktur erkannt — der Markt zeigt Stärke nach oben.</div></div></div>
+      <div class="li"><div class="lc" style="background:var(--red)"></div><div><div class="ln">Rotes Label</div><div class="ld">Bärische Struktur erkannt — der Markt zeigt Schwäche nach unten.</div></div></div>
+      <div class="li"><div class="lc" style="background:var(--accent2)"></div><div><div class="ln">CHoCH Label</div><div class="ld">Institutioneller Trendwechsel erkannt. Der Indikator bereitet den Entry vor.</div></div></div>
+      <div class="li"><div class="lc" style="background:var(--accent)"></div><div><div class="ln">LONG / SHORT Signal</div><div class="ld">Finales Signal — inklusive Alert. Entry, SL und TP stehen fest.</div></div></div>
+      <div class="li"><div class="lc" style="background:var(--muted)"></div><div><div class="ln">Farbige Kerzen (optional)</div><div class="ld">Zeigt den aktuellen Trend farblich im Chart. Aktivierbar in den Einstellungen.</div></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+<div class="sw">
+  <div class="sl">Konfiguration</div>
+  <div class="st">Alle<br><span>Einstellungen</span></div>
+  <p style="font-size:14px;color:var(--muted);margin-top:-32px;margin-bottom:48px;max-width:600px;">Alles was du brauchst ist direkt in den TradingView-Einstellungen konfigurierbar — kein Code, kein Terminal, keine Vorkenntnisse nötig.</p>
+
+  <!-- SETTINGS MOCKUP UI -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);">
+
+    <!-- STRATEGY SETTINGS -->
+    <div style="background:#0e0e0e;padding:0;">
+      <div style="padding:14px 20px;background:#0a0a0a;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+        <span style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;">⚙️ Strategy Settings</span>
+      </div>
+      <!-- Risk per Trade -->
+      <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--text);">Risk per Trade ($)</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);background:rgba(200,255,0,0.08);padding:2px 10px;border-radius:2px;">100</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;position:relative;">
+          <div style="width:40%;height:100%;background:var(--accent);border-radius:2px;"></div>
+          <div style="position:absolute;left:40%;top:-4px;width:12px;height:12px;background:var(--accent);border-radius:50%;transform:translateX(-50%);box-shadow:0 0 8px rgba(200,255,0,0.5);"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:6px;font-family:'JetBrains Mono',monospace;"><span>$10</span><span>$500</span></div>
+        <p style="font-size:11px;color:var(--muted);margin-top:6px;">Maximales Risiko pro Trade in Dollar. Anfänger: $50–$100.</p>
+      </div>
+      <!-- Risk/Reward -->
+      <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--text);">Risk / Reward Ratio</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);background:rgba(200,255,0,0.08);padding:2px 10px;border-radius:2px;">2.0</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;position:relative;">
+          <div style="width:55%;height:100%;background:var(--accent);border-radius:2px;"></div>
+          <div style="position:absolute;left:55%;top:-4px;width:12px;height:12px;background:var(--accent);border-radius:50%;transform:translateX(-50%);box-shadow:0 0 8px rgba(200,255,0,0.5);"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:6px;font-family:'JetBrains Mono',monospace;"><span>0.5</span><span>5.0</span></div>
+        <p style="font-size:11px;color:var(--muted);margin-top:6px;">Bei 1:2 und $100 Risiko = $200 Gewinnziel. Frei einstellbar.</p>
+      </div>
+      <!-- Limit Order Validity -->
+      <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:12px;color:var(--text);">Limit Order Gültigkeit</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);background:rgba(200,255,0,0.08);padding:2px 10px;border-radius:2px;">5 Bars</span>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:6px;">Order verfällt automatisch nach X Bars — kein vergessenes offenes Risiko.</p>
+      </div>
+      <!-- Contract Point Value -->
+      <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--text);">Contract Point Value</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;">
+          <div style="padding:6px 10px;background:rgba(200,255,0,0.08);border:1px solid rgba(200,255,0,0.2);border-radius:2px;color:var(--accent);">MNQ = $2</div>
+          <div style="padding:6px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:2px;color:var(--muted);">MES = $5</div>
+          <div style="padding:6px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:2px;color:var(--muted);">ES = $50</div>
+          <div style="padding:6px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:2px;color:var(--muted);">NQ = $20</div>
+        </div>
+      </div>
+      <!-- LONG / SHORT Toggle -->
+      <div style="padding:16px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:12px;color:var(--text);">Enable LONG Trades</span>
+          <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;cursor:pointer;">
+            <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:var(--text);">Enable SHORT Trades</span>
+          <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;cursor:pointer;">
+            <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="background:#0e0e0e;display:flex;flex-direction:column;gap:1px;">
+
+      <!-- TRADING HOURS -->
+      <div style="background:#0e0e0e;flex:1;">
+        <div style="padding:14px 20px;background:#0a0a0a;border-bottom:1px solid var(--border);">
+          <span style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;">🕐 Trading Hours</span>
+        </div>
+        <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--text);">Session Filter</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Nur Trades innerhalb deiner definierten Handelszeit.</p>
+        </div>
+        <div style="padding:16px 20px;">
+          <span style="font-size:12px;color:var(--text);display:block;margin-bottom:8px;">Trading Session</span>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#0a0a0a;border:1px solid rgba(200,255,0,0.2);padding:8px 12px;border-radius:2px;color:var(--accent);">08:00 – 22:00 Uhr (DE)</div>
+          <p style="font-size:11px;color:var(--muted);margin-top:6px;">Frei einstellbar auf deine Zeitzone.</p>
+        </div>
+      </div>
+
+      <!-- SIGNAL SETTINGS -->
+      <div style="background:#0e0e0e;border-top:1px solid var(--border);">
+        <div style="padding:14px 20px;background:#0a0a0a;border-bottom:1px solid var(--border);">
+          <span style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;">🎯 Signal Settings</span>
+        </div>
+        <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:12px;color:var(--text);">Show Entry/SL/TP Lines</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:var(--text);">Show Signal Labels</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:16px 20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:var(--text);">Color Candles</span>
+            <div style="width:36px;height:20px;background:rgba(255,255,255,0.12);border-radius:10px;position:relative;">
+              <div style="position:absolute;left:3px;top:3px;width:14px;height:14px;background:rgba(255,255,255,0.4);border-radius:50%;"></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-top:4px;">Standard: AUS — optional aktivierbar.</p>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <div style="background:#0e0e0e;border-top:1px solid var(--border);">
+        <div style="padding:14px 20px;background:#0a0a0a;border-bottom:1px solid var(--border);">
+          <span style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;">🔔 Alerts</span>
+        </div>
+        <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.04);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:12px;color:var(--text);">Enable Live Alerts</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Push, E-Mail oder Webhook — du wählst.</p>
+        </div>
+        <div style="padding:16px 20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:12px;color:var(--text);">Alert on Bar Close</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Wartet auf bestätigten Bar-Close vor Alert.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUAL ENHANCEMENTS — full width -->
+    <div style="background:#0e0e0e;grid-column:1/-1;border-top:1px solid var(--border);">
+      <div style="padding:14px 20px;background:#0a0a0a;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+        <span style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;">⚙️ Visual Enhancements</span>
+        <span style="font-size:9px;font-weight:800;letter-spacing:1px;color:#000;background:var(--accent);padding:2px 7px;border-radius:2px;">NEU</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
+        <div style="padding:20px;border-right:1px solid rgba(255,255,255,0.04);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;color:var(--text);">📊 Show Dashboard</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Live-Panel oben rechts — Session, Bias, Pending Order, P&L, Win Rate.</p>
+        </div>
+        <div style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;color:var(--text);">🎯 Show Entry/SL/TP Zones</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);">Farbige Zonen statt Linien — grün für TP, rot für SL. Alle historischen Setups bleiben sichtbar.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRUCTURE -->
+    <div style="background:#0e0e0e;grid-column:1/-1;border-top:1px solid var(--border);">
+      <div style="padding:14px 20px;background:#0a0a0a;border-bottom:1px solid var(--border);">
+        <span style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--accent);text-transform:uppercase;">📐 Internal Structure</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;">
+        <div style="padding:20px;border-right:1px solid rgba(255,255,255,0.04);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--text);">Show Internal Structure</span>
+            <div style="width:36px;height:20px;background:var(--green);border-radius:10px;position:relative;">
+              <div style="position:absolute;right:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;"></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);">BOS & CHoCH Labels im Chart.</p>
+        </div>
+        <div style="padding:20px;border-right:1px solid rgba(255,255,255,0.04);">
+          <span style="font-size:12px;color:var(--text);display:block;margin-bottom:8px;">Bullish / Bearish Filter</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:10px;padding:4px 10px;background:rgba(200,255,0,0.1);border:1px solid rgba(200,255,0,0.3);border-radius:2px;color:var(--accent);">All</span>
+            <span style="font-size:10px;padding:4px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:2px;color:var(--muted);">BOS</span>
+            <span style="font-size:10px;padding:4px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:2px;color:var(--muted);">CHoCH</span>
+          </div>
+        </div>
+        <div style="padding:20px;">
+          <span style="font-size:12px;color:var(--text);display:block;margin-bottom:8px;">Label Size</span>
+          <div style="display:flex;gap:6px;">
+            <span style="font-size:10px;padding:4px 10px;background:rgba(200,255,0,0.1);border:1px solid rgba(200,255,0,0.3);border-radius:2px;color:var(--accent);">Tiny</span>
+            <span style="font-size:10px;padding:4px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:2px;color:var(--muted);">Small</span>
+            <span style="font-size:10px;padding:4px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:2px;color:var(--muted);">Normal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ANLEITUNG -->
+<section>
+<div class="sw">
+  <div class="sl">Quickstart</div>
+  <div class="st">Erste Schritte —<br><span>So richtest du ein</span></div>
+  <div class="steps">
+    <div class="sr"><div class="snb">1</div><div class="sc"><h3>Indikator hinzufügen</h3><p>TradingView öffnen → <code>Indikatoren</code> → Reiter <code>Eingeladen</code> → <strong>mentor4trading — SMC Entry Finder</strong> anklicken. Sofort im Chart aktiv.</p></div></div>
+    <div class="sr"><div class="snb">2</div><div class="sc"><h3>Chart einrichten</h3><ul><li>Symbol: <code>MNQ1!</code> oder <code>MES1!</code></li><li>Zeitrahmen: <code>1min</code> oder <code>5min</code> empfohlen</li><li>Extended Hours deaktivieren für saubere Signale</li></ul></div></div>
+    <div class="sr"><div class="snb">3</div><div class="sc"><h3>Einstellungen anpassen</h3><ul><li>Rechtsklick auf Indikator → <code>Einstellungen</code></li><li>Risk per Trade auf dein Risiko setzen (Anfänger: $50)</li><li>Contract Point Value prüfen: MNQ = $2, MES = $5</li></ul></div></div>
+    <div class="sr"><div class="snb">4</div><div class="sc"><h3>Alert einrichten & warten</h3><ul><li>In TradingView Alert erstellen → Indikator auswählen</li><li>Push-Benachrichtigung, E-Mail oder Webhook aktivieren</li><li>Du bekommst automatisch Bescheid wenn ein Setup aktiv ist — mit Entry, SL und TP</li></ul></div></div>
+  </div>
+</div>
+</section>
+
+
+<!-- PRICING -->
+<section id="preis" style="background:var(--bg);border-top:1px solid var(--border);">
+<div class="sw" style="text-align:center;">
+  <div class="sl" style="justify-content:center;">Zugang anfragen</div>
+  <div class="st">Interesse?<br><span>Meld dich.</span></div>
+  <p style="font-size:15px;color:var(--muted);max-width:540px;margin:-24px auto 56px;line-height:1.7;">
+    Schick mir eine Anfrage — ich melde mich innerhalb von 24 Stunden persönlich mit dem TradingView-Zugang und allen weiteren Details.
+  </p>
+
+  <!-- STEPS -->
+  <div style="display:flex;gap:1px;background:var(--border);max-width:800px;margin:0 auto 56px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:200px;background:var(--bg2);padding:36px 28px;text-align:left;position:relative;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:64px;color:rgba(200,255,0,0.06);position:absolute;top:8px;right:14px;line-height:1;">1</div>
+      <div style="width:36px;height:36px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:16px;">📋</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;margin-bottom:8px;">Anfrage stellen</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Formular ausfüllen — Name, E-Mail und deinen TradingView Benutzernamen. Dauert 60 Sekunden.</p>
+    </div>
+    <div style="flex:1;min-width:200px;background:var(--bg2);padding:36px 28px;text-align:left;position:relative;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:64px;color:rgba(200,255,0,0.06);position:absolute;top:8px;right:14px;line-height:1;">2</div>
+      <div style="width:36px;height:36px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:16px;">📩</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;margin-bottom:8px;">Antwort per Mail</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Ich melde mich innerhalb von 24 Stunden mit allen Details zum Zugang direkt per E-Mail.</p>
+    </div>
+    <div style="flex:1;min-width:200px;background:var(--bg2);padding:36px 28px;text-align:left;position:relative;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:64px;color:rgba(200,255,0,0.06);position:absolute;top:8px;right:14px;line-height:1;">3</div>
+      <div style="width:36px;height:36px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:16px;">⚡</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;margin-bottom:8px;">Sofort loslegen</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Indikator-Link in TradingView einfügen — fertig. Läuft sofort auf deinem Chart.</p>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <button onclick="openModal()" class="bp" style="font-size:14px;padding:20px 56px;margin-bottom:24px;">Jetzt Zugang anfragen →</button>
+  <p style="font-size:12px;color:var(--muted);letter-spacing:1px;">Antwort innerhalb von 24h · Nur @mentor4trading</p>
+</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--bg2);border-top:1px solid var(--border);">
+<div class="sw">
+  <div class="sl">Support</div>
+  <div class="st">Häufige<br><span>Fragen</span></div>
+  <div class="faq">
+    <div class="fi"><div class="fq"><span>Funktioniert der Indikator auf allen Märkten?</span><span class="ficon">+</span></div><div class="fa">Optimiert für MNQ und MES Futures. Funktioniert grundsätzlich auf jedem liquiden Markt — Contract Value und Tick Size müssen dann manuell angepasst werden.</div></div>
+    <div class="fi"><div class="fq"><span>Welchen Zeitrahmen soll ich nutzen?</span><span class="ficon">+</span></div><div class="fa">Empfohlen: 1-Minuten oder 5-Minuten Chart. Auf höheren Zeitrahmen entstehen weniger, aber qualitativ hochwertigere Signale. Starte mit dem 5-Minuten Chart.</div></div>
+    <div class="fi"><div class="fq"><span>Was passiert wenn das Setup nach X Bars nicht getriggert wird?</span><span class="ficon">+</span></div><div class="fa">Der Indikator blendet das Setup nach der eingestellten Anzahl Bars (Standard: 5) automatisch aus. <strong style="color:#fff;">Der Indikator selbst setzt keine Orders</strong> — er zeigt das Setup nur visuell im Chart an. Wer einen Webhook-Bot nutzt: der Bot erhält kein weiteres Signal und schließt die Order entsprechend. Manuell-Trader entfernen ihre Limit Order selbst.</div></div>
+    <div class="fi"><div class="fq"><span>Führt der Indikator Orders automatisch aus?</span><span class="ficon">+</span></div><div class="fa"><strong style="color:#fff;">Nein</strong> — der Indikator ist ein reines Analyse- und Visualisierungstool. Er zeichnet Entry, SL und TP direkt im Chart ein, aber er setzt, verwaltet oder schließt <em>keine</em> Orders selbst. Es gibt zwei Wege:<br><br>
+<strong style="color:var(--accent);">① Manuell:</strong> Du siehst das Signal im Chart oder bekommst den Alert, und setzt die Order selbst in deinem Broker.<br><br>
+<strong style="color:var(--accent2);">② Mit Webhook-Bot:</strong> Wenn du in TradingView einen Webhook-Alert konfigurierst und diesen an einen Trading-Bot weiterleitest (z.B. über 3Commas, Autoview oder einen eigenen Bot), dann triggt der Indikator diesen Bot — und der Bot führt die Order aus und schließt sie auch wieder. Der Indikator schickt das Signal, der Bot handelt.</div></div>
+<div class="fi"><div class="fq"><span>Wie erhalte ich den Zugang nach der Anfrage?</span><span class="ficon">+</span></div><div class="fa">Du sendest die Anfrage über das Formular — ich melde mich innerhalb von 24 Stunden per E-Mail. Du erhältst dann Zugang über TradingView Invite-Only, sichtbar unter "Eingeladen".</div></div>
+    <div class="fi"><div class="fq"><span>Brauche ich einen bezahlten TradingView Account?</span><span class="ficon">+</span></div><div class="fa">Nein. Kostenloser Account reicht. Für Echtzeit-Daten bei Futures empfehlen wir TradingView Essential oder höher.</div></div>
+    <div class="fi"><div class="fq"><span>Ist das eine Garantie auf Gewinne?</span><span class="ficon">+</span></div><div class="fa">Nein. Kein Indikator garantiert Gewinne. Der mentor4trading SMC Entry Finder ist ein regelbasiertes Bildungswerkzeug. Alle Handelsentscheidungen liegen bei dir.</div></div>
+  </div>
+  <div class="disc">
+    <h4>⚠ Keine Finanzberatung — Wichtiger Hinweis</h4>
+    <p>Alle Inhalte von mentor4trading dienen ausschließlich zu Bildungs- und Informationszwecken. Keine Finanzberatung, keine Anlageempfehlung. Trading beinhaltet erhebliche Risiken — du kannst dein Kapital vollständig verlieren. Vergangene Performance ist kein Indikator für zukünftige Ergebnisse.<br><br>
+    💡 <strong style="color:var(--text)">Mein Strategie-Indikator ist erhältlich!</strong> Perfekt für Anfänger & Fortgeschrittene.
+    <button onclick="openModal()" style="margin-left:12px;background:var(--accent);color:#000;border:none;padding:6px 18px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;border-radius:2px;cursor:pointer;">Jetzt anfragen →</button></p>
+  </div>
+</div>
+</section>
+
+<!-- BACKTEST -->
+<section id="backtest">
+<div class="sw">
+  <div class="sl">Backtest Ergebnisse</div>
+  <div class="st">Was der Indikator<br><span>wirklich liefert</span></div>
+  <div style="font-size:13px;color:var(--muted);margin-top:-32px;margin-bottom:40px;">Echte TradingView Strategy-Tester Daten · MNQ1! · 1-Min · März–April 2026</div>
+
+  <!-- STAT CARDS -->
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:1px;">
+    <div style="background:var(--bg2);padding:28px 24px;">
+      <div style="font-size:9px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">GBV Gesamt</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);line-height:1;">+3.905 $</div>
+      <div style="font-size:12px;color:var(--green);margin-top:4px;font-family:'JetBrains Mono',monospace;">+39,05 %</div>
+    </div>
+    <div style="background:var(--bg2);padding:28px 24px;">
+      <div style="font-size:9px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">Winrate</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);line-height:1;">72,73 %</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;">16 von 22 Trades</div>
+    </div>
+    <div style="background:var(--bg2);padding:28px 24px;">
+      <div style="font-size:9px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">Profitfaktor</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);line-height:1;">4,01</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;">Gewinn / Verlust Ratio</div>
+    </div>
+    <div style="background:var(--bg2);padding:28px 24px;">
+      <div style="font-size:9px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">Max. Drawdown</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--red);line-height:1;">4,23 %</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;">456,80 USD</div>
+    </div>
+    <div style="background:var(--bg2);padding:28px 24px;">
+      <div style="font-size:9px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">Trades Gesamt</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);line-height:1;">22</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;">ca. 12 Tage</div>
+    </div>
+  </div>
+
+  <!-- EQUITY CHART -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-top:none;padding:32px 32px 24px;">
+    <div style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:20px;">Equity-Kurve</div>
+    <div style="position:relative;height:180px;width:100%;">
+      <canvas id="equityChart"></canvas>
+    </div>
+  </div>
+
+  <!-- TRADE LIST -->
+  <div style="margin-top:1px;background:var(--bg2);border:1px solid var(--border);">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;">Einzelne Trades</div>
+      <div style="display:flex;gap:16px;font-size:11px;font-family:'JetBrains Mono',monospace;">
+        <span style="color:var(--green);">■ Gewinn</span>
+        <span style="color:var(--red);">■ Verlust</span>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;min-width:600px;font-size:12px;font-family:'JetBrains Mono',monospace;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="padding:10px 16px;text-align:left;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:800;text-transform:uppercase;">#</th>
+            <th style="padding:10px 16px;text-align:left;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:800;text-transform:uppercase;">Richtung</th>
+            <th style="padding:10px 16px;text-align:right;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:800;text-transform:uppercase;">P&L (USD)</th>
+            <th style="padding:10px 16px;text-align:right;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:800;text-transform:uppercase;">Kumulativ</th>
+            <th style="padding:10px 16px;text-align:center;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:800;text-transform:uppercase;">Ergebnis</th>
+          </tr>
+        </thead>
+        <tbody id="tradeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WIN/LOSS BAR -->
+  <div style="margin-top:1px;background:var(--bg2);border:1px solid var(--border);padding:28px 32px;">
+    <div style="font-size:10px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;">Trade-Verteilung</div>
+    <div style="display:flex;height:12px;border-radius:2px;overflow:hidden;margin-bottom:10px;">
+      <div style="width:72.73%;background:var(--green);opacity:0.8;"></div>
+      <div style="width:27.27%;background:var(--red);opacity:0.8;"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-family:'JetBrains Mono',monospace;">
+      <span style="color:var(--green);">16 Gewinner (72,73%)</span>
+      <span style="color:var(--red);">6 Verlierer (27,27%)</span>
+    </div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div style="margin-top:24px;padding:16px 20px;background:rgba(255,215,64,0.04);border:1px solid rgba(255,215,64,0.15);border-left:3px solid var(--yellow);font-size:12px;color:var(--muted);line-height:1.6;">
+    ⚡ <strong style="color:var(--yellow);">Hinweis:</strong> Backtest-Ergebnisse sind keine Garantie für zukünftige Performance. Vergangene Ergebnisse können von zukünftigen abweichen. Alle Daten stammen aus dem TradingView Strategy Tester.
+  </div>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// Trade data — echte Backtest-Daten MNQ1! März–April 2026
+const trades = [
+  {dir:'Short', pnl:360.09},
+  {dir:'Short', pnl:-244.93},
+  {dir:'Long',  pnl:330.06},
+  {dir:'Long',  pnl:352.56},
+  {dir:'Short', pnl:-251.22},
+  {dir:'Short', pnl:-177.48},
+  {dir:'Short', pnl:331.30},
+  {dir:'Short', pnl:-202.47},
+  {dir:'Long',  pnl:350.04},
+  {dir:'Short', pnl:367.56},
+  {dir:'Short', pnl:-52.52},
+  {dir:'Long',  pnl:363.78},
+  {dir:'Long',  pnl:-162.45},
+  {dir:'Short', pnl:352.56},
+  {dir:'Long',  pnl:-258.66},
+  {dir:'Long',  pnl:200.02},
+  {dir:'Short', pnl:345.86},
+  {dir:'Long',  pnl:367.56},
+  {dir:'Short', pnl:258.82},
+  {dir:'Long',  pnl:357.63},
+  {dir:'Short', pnl:356.40},
+  {dir:'Long',  pnl:357.63}
+];
+
+// Build table
+const tbody = document.getElementById('tradeTableBody');
+let cumulative = 0;
+trades.forEach((t,i)=>{
+  cumulative += t.pnl;
+  const win = t.pnl > 0;
+  const row = document.createElement('tr');
+  row.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
+  row.innerHTML = `
+    <td style="padding:10px 16px;color:var(--muted);">${i+1}</td>
+    <td style="padding:10px 16px;color:${t.dir==='Long'?'var(--green)':'var(--red)'};">${t.dir==='Long'?'▲':'▼'} ${t.dir}</td>
+    <td style="padding:10px 16px;text-align:right;color:${win?'var(--green)':'var(--red)'};">${win?'+':''}${t.pnl.toFixed(2)} $</td>
+    <td style="padding:10px 16px;text-align:right;color:${cumulative>=0?'var(--green)':'var(--red)'};">${cumulative>=0?'+':''}${cumulative.toFixed(2)} $</td>
+    <td style="padding:10px 16px;text-align:center;">
+      <span style="padding:2px 10px;border-radius:2px;font-size:10px;font-weight:800;letter-spacing:1px;background:${win?'rgba(0,230,118,0.1)':'rgba(255,60,85,0.1)'};color:${win?'var(--green)':'var(--red)'};border:1px solid ${win?'rgba(0,230,118,0.3)':'rgba(255,60,85,0.3)'};">${win?'WIN':'LOSS'}</span>
+    </td>`;
+  tbody.appendChild(row);
+});
+
+// Equity chart
+const labels = trades.map((_,i)=>'T'+(i+1));
+let eq = 0;
+const eqData = trades.map(t=>{ eq+=t.pnl; return eq; });
+
+const ctx = document.getElementById('equityChart').getContext('2d');
+new Chart(ctx,{
+  type:'line',
+  data:{
+    labels,
+    datasets:[{
+      data: eqData,
+      borderColor:'#c8ff00',
+      borderWidth:2,
+      pointBackgroundColor: eqData.map(v=>v>=0?'#c8ff00':'#ff3c55'),
+      pointRadius:4,
+      tension:0.3,
+      fill:true,
+      backgroundColor:'rgba(200,255,0,0.05)'
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>(ctx.raw>=0?'+':'')+ctx.raw.toFixed(2)+' USD'}}},
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a5a',font:{family:'JetBrains Mono',size:10}}},
+      y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a5a',font:{family:'JetBrains Mono',size:10},callback:v=>(v>=0?'+':'')+v+' $'}}
+    }
+  }
+});
+</script>
+
+<footer>
+  <div class="fb">MENTOR4<span>TRADING</span></div>
+  <div class="fsub">by mentor4trading · Twitch · TikTok · @mentor4trading</div>
+  <div style="margin-top:16px;font-size:11px;color:#2a2a2a;">© mentor4trading — Nur zu Bildungszwecken</div>
+</footer>
+
+<script>
+function openModal(){document.getElementById('contactModal').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('contactModal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('contactModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+document.querySelectorAll('.fq').forEach(q=>{
+  q.addEventListener('click',()=>{
+    const item=q.parentElement;
+    document.querySelectorAll('.fi').forEach(i=>{if(i!==item)i.classList.remove('open');});
+    item.classList.toggle('open');
+  });
+});
+
+document.getElementById('cForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;
+  btn.textContent='Wird gesendet...';
+  const data=new URLSearchParams(new FormData(this)).toString();
+  fetch('/',{
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:data
+  }).then(function(){
+    document.getElementById('formContent').style.display='none';
+    document.getElementById('formSuccess').style.display='block';
+  }).catch(function(){
+    btn.disabled=false;
+    btn.textContent='Anfrage absenden →';
+    alert('Fehler beim Senden. Bitte versuche es erneut.');
+  });
+});
+</script>
+</body>
+</html>
